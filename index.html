@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>💖 Will you be my girlfriend? 💖</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+  <!-- EmailJS is optional – if you don't set it up, the celebration still works -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* (styles remain the same as before) */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ff9a9e 0%, #fad0c4 50%, #fad0c4 100%);
+      font-family: 'Segoe UI', 'Quicksand', system-ui, 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .proposal-card {
+      background: rgba(255, 248, 245, 0.95);
+      backdrop-filter: blur(2px);
+      border-radius: 72px 72px 80px 80px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 8px rgba(255, 215, 215, 0.6);
+      max-width: 800px;
+      width: 100%;
+      padding: 2rem 2rem 3rem 2rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      animation: floatGlow 1.2s ease-out;
+    }
+    @keyframes floatGlow {
+      0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .heart-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .heart-bg i {
+      position: absolute;
+      font-size: 1.8rem;
+      color: rgba(255, 80, 120, 0.25);
+      animation: floatHeart linear infinite;
+      pointer-events: none;
+    }
+    @keyframes floatHeart {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0.7; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+    .question-area {
+      position: relative;
+      z-index: 10;
+    }
+    .title {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #c33c54;
+      text-shadow: 3px 3px 0 #ffe0e7;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+    }
+    .big-question {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #d43f5f, #ff8c9e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 20px 0 10px;
+      display: inline-block;
+      animation: pulseText 1.8s infinite;
+    }
+    @keyframes pulseText {
+      0% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.02); opacity: 1; text-shadow: 0 0 8px #ffb7c5; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+    .sub-message {
+      font-size: 1.2rem;
+      color: #b34e6b;
+      background: #fff0f0;
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 60px;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+    .button-arena {
+      position: relative;
+      min-height: 320px;
+      width: 100%;
+      margin-top: 15px;
+    }
+    .action-btn {
+      position: absolute;
+      padding: 14px 38px;
+      font-size: 1.6rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+      letter-spacing: 1px;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .yes-btn {
+      background: #4caf7f;
+      color: white;
+      text-shadow: 1px 1px 0 #1f543c;
+      left: 20%;
+      top: 70%;
+      box-shadow: 0 8px 0 #2c6e4f;
+    }
+    .yes-btn:hover {
+      transform: scale(1.05);
+      background: #66bb8a;
+      box-shadow: 0 6px 0 #2c6e4f;
+    }
+    .no-btn {
+      background: #e4606f;
+      color: white;
+      text-shadow: 1px 1px 0 #942c3b;
+      left: 65%;
+      top: 70%;
+      box-shadow: 0 8px 0 #a13e4b;
+      transition: left 0.18s cubic-bezier(0.2, 0.9, 0.4, 1.1), top 0.18s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .celebration-message {
+      position: relative;
+      z-index: 30;
+      background: rgba(255, 245, 240, 0.98);
+      border-radius: 60px;
+      padding: 2rem;
+      margin-top: 20px;
+      animation: fadePop 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+    @keyframes fadePop {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .celebration-message h2 {
+      font-size: 2.5rem;
+      color: #c72a4f;
+    }
+    .celebration-message p {
+      font-size: 1.3rem;
+      color: #aa4f6c;
+    }
+    .hide {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .proposal-card {
+        padding: 1.2rem;
+      }
+      .title {
+        font-size: 1.6rem;
+      }
+      .big-question {
+        font-size: 2rem;
+      }
+      .action-btn {
+        padding: 8px 20px;
+        font-size: 1.2rem;
+      }
+      .button-arena {
+        min-height: 280px;
+      }
+      .yes-btn, .no-btn {
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="heart-bg" id="heart-bg"></div>
+
+<div class="proposal-card" id="proposalCard">
+  <div class="question-area">
+    <div class="title">✨ A Very Special Question ✨</div>
+    <div class="big-question">💗 Will you be my girlfriend? 💗</div>
+    <div class="sub-message">🌷 my heart beats only for you 🌷</div>
+  </div>
+  <div class="button-arena" id="buttonArena">
+    <button class="action-btn yes-btn" id="yesButton">💖 YES 💖</button>
+    <button class="action-btn no-btn" id="noButton">😈 NO 😈</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ========== OPTIONAL EMAIL NOTIFICATION ==========
+    // To enable email, replace the three placeholders below with your EmailJS credentials.
+    // If you don't want email, just leave them as is – the celebration will still work perfectly.
+    const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY';   // <-- replace if you want email
+    const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+    const EMAILJS_TEMPLATE_ID  = 'YOUR_TEMPLATE_ID';
+    // =================================================
+
+    // DOM elements
+    const arena = document.getElementById('buttonArena');
+    const yesBtn = document.getElementById('yesButton');
+    const noBtn = document.getElementById('noButton');
+    const proposalCard = document.getElementById('proposalCard');
+
+    let isAnswered = false;
+    let fleeEnabled = true;
+    let lastFleeTime = 0;
+    const FLEE_COOLDOWN = 35;
+    const FLEE_DISTANCE = 90;
+
+    // Helper functions (same as before)
+    function getArenaRect() { return arena.getBoundingClientRect(); }
+
+    function getNoBtnPosition() {
+      const leftPx = parseFloat(noBtn.style.left);
+      const topPx = parseFloat(noBtn.style.top);
+      if (isNaN(leftPx) || isNaN(topPx)) {
+        const rect = noBtn.getBoundingClientRect();
+        const arenaRect = getArenaRect();
+        return { left: rect.left - arenaRect.left, top: rect.top - arenaRect.top };
+      }
+      return { left: leftPx, top: topPx };
+    }
+
+    function constrainNoPosition(left, top) {
+      const arenaRect = getArenaRect();
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+      if (arenaRect.width === 0) return { left, top };
+      let newLeft = Math.max(0, Math.min(left, arenaRect.width - btnWidth));
+      let newTop = Math.max(0, Math.min(top, arenaRect.height - btnHeight));
+      return { left: newLeft, top: newTop };
+    }
+
+    function setNoPosition(left, top) {
+      const constrained = constrainNoPosition(left, top);
+      noBtn.style.left = constrained.left + 'px';
+      noBtn.style.top = constrained.top + 'px';
+    }
+
+    function distanceToNoButton(clientX, clientY) {
+      const noRect = noBtn.getBoundingClientRect();
+      if (!noRect.width) return Infinity;
+      const btnCenterX = noRect.left + noRect.width / 2;
+      const btnCenterY = noRect.top + noRect.height / 2;
+      const dx = clientX - btnCenterX;
+      const dy = clientY - btnCenterY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function isOverlappingYes(noLeft, noTop) {
+      const arenaRect = getArenaRect();
+      const noRect = {
+        left: arenaRect.left + noLeft,
+        top: arenaRect.top + noTop,
+        right: arenaRect.left + noLeft + noBtn.offsetWidth,
+        bottom: arenaRect.top + noTop + noBtn.offsetHeight
+      };
+      const yesRect = yesBtn.getBoundingClientRect();
+      return !(noRect.right <= yesRect.left || noRect.left >= yesRect.right || noRect.bottom <= yesRect.top || noRect.top >= yesRect.bottom);
+    }
+
+    function getRandomSafePosition(maxAttempts = 12) {
+      const arenaRect = getArenaRect();
+      if (arenaRect.width === 0) return { left: 50, top: 50 };
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const maxLeft = Math.max(0, arenaRect.width - btnW);
+      const maxTop = Math.max(0, arenaRect.height - btnH);
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const randLeft = Math.random() * maxLeft;
+        const randTop = Math.random() * maxTop;
+        if (!isOverlappingYes(randLeft, randTop)) {
+          return { left: randLeft, top: randTop };
+        }
+      }
+      return { left: Math.random() * maxLeft, top: Math.random() * maxTop };
+    }
+
+    function fleeFromCursor() {
+      if (!fleeEnabled || isAnswered) return;
+      const newPos = getRandomSafePosition(10);
+      setNoPosition(newPos.left, newPos.top);
+    }
+
+    function handleProximity(clientX, clientY) {
+      if (isAnswered) return;
+      if (!fleeEnabled) return;
+      const dist = distanceToNoButton(clientX, clientY);
+      if (dist < FLEE_DISTANCE) {
+        const now = Date.now();
+        if (now - lastFleeTime > FLEE_COOLDOWN) {
+          lastFleeTime = now;
+          fleeFromCursor();
+        }
+      }
+    }
+
+    function onGlobalMouseMove(e) {
+      if (isAnswered) return;
+      handleProximity(e.clientX, e.clientY);
+    }
+
+    function onGlobalTouchMove(e) {
+      if (isAnswered) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      if (touch) handleProximity(touch.clientX, touch.clientY);
+    }
+
+    function repositionYesOnResize() {
+      if (isAnswered) return;
+      const arenaRect = getArenaRect();
+      if (arenaRect.width === 0) return;
+      let yesLeft = arenaRect.width * 0.2;
+      let yesTop = arenaRect.height * 0.7;
+      const yesWidth = yesBtn.offsetWidth;
+      const yesHeight = yesBtn.offsetHeight;
+      yesLeft = Math.min(Math.max(0, yesLeft), arenaRect.width - yesWidth);
+      yesTop = Math.min(Math.max(0, yesTop), arenaRect.height - yesHeight);
+      yesBtn.style.left = yesLeft + 'px';
+      yesBtn.style.top = yesTop + 'px';
+    }
+
+    function clampNoOnResize() {
+      if (isAnswered) return;
+      const pos = getNoBtnPosition();
+      setNoPosition(pos.left, pos.top);
+    }
+
+    function handleResize() {
+      if (isAnswered) return;
+      repositionYesOnResize();
+      clampNoOnResize();
+    }
+
+    function initButtonPositions() {
+      const arenaRect = getArenaRect();
+      if (arenaRect.width === 0) {
+        setTimeout(initButtonPositions, 30);
+        return;
+      }
+      let yesLeft = arenaRect.width * 0.2;
+      let yesTop = arenaRect.height * 0.7;
+      yesBtn.style.left = yesLeft + 'px';
+      yesBtn.style.top = yesTop + 'px';
+      let noLeft = arenaRect.width * 0.65;
+      let noTop = arenaRect.height * 0.7;
+      setNoPosition(noLeft, noTop);
+    }
+
+    // ---------- SEND EMAIL (optional, will never break celebration) ----------
+    function sendYesEmail() {
+      // Check if EmailJS is configured (not placeholders)
+      if (EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY' || 
+          EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID' || 
+          EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID') {
+        console.log("Email not configured – skipping notification.");
+        return;
+      }
+
+      try {
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+        const templateParams = {
+          to_email: 'musamthombeni059@gmail.com',
+          message: `She said YES! 💖🎉\nDate: ${new Date().toLocaleString()}\n\nCongratulations! 🥳`,
+          subject: '💘 She said YES! 💘'
+        };
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+          .then(function(response) {
+            console.log('Email sent successfully!', response.status);
+            // Add a tiny "email sent" note inside celebration (optional)
+            const celebrationDiv = document.querySelector('.celebration-message');
+            if (celebrationDiv && !celebrationDiv.querySelector('.email-sent-note')) {
+              const note = document.createElement('p');
+              note.style.fontSize = '0.85rem';
+              note.style.marginTop = '1rem';
+              note.style.color = '#4caf7f';
+              note.innerText = '📧 A notification has been sent to you! 💌';
+              note.classList.add('email-sent-note');
+              celebrationDiv.appendChild(note);
+            }
+          }, function(error) {
+            console.error('Email failed:', error);
+            // Don't break anything – just log
+          });
+      } catch (err) {
+        console.error("EmailJS error:", err);
+      }
+    }
+
+    // ---------- CELEBRATION (THIS WILL ALWAYS WORK) ----------
+    function celebrateYes() {
+      if (isAnswered) return;
+      isAnswered = true;
+      fleeEnabled = false;
+
+      // Remove flee listeners
+      window.removeEventListener('mousemove', onGlobalMouseMove);
+      window.removeEventListener('touchmove', onGlobalTouchMove);
+
+      // Disable NO button
+      noBtn.style.pointerEvents = 'none';
+      noBtn.style.opacity = '0.6';
+
+      // CONFETTI BLAST
+      canvasConfetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: ['#ff5e7e', '#ff99aa', '#ffc0cb'] });
+      canvasConfetti({ particleCount: 120, spread: 80, origin: { y: 0.7, x: 0.3 }, startVelocity: 18 });
+      canvasConfetti({ particleCount: 120, spread: 80, origin: { y: 0.7, x: 0.7 }, startVelocity: 18 });
+      setTimeout(() => {
+        canvasConfetti({ particleCount: 500, spread: 130, origin: { y: 0.5 }, decay: 0.9 });
+      }, 150);
+
+      // Replace content with celebration message
+      const arenaContainer = document.getElementById('buttonArena');
+      const subMsg = document.querySelector('.sub-message');
+      if (subMsg) subMsg.style.display = 'none';
+      const bigQ = document.querySelector('.big-question');
+      if (bigQ) bigQ.style.display = 'none';
+      const titleEl = document.querySelector('.title');
+      if (titleEl) titleEl.innerText = '💘 Forever Together 💘';
+
+      const celebrationDiv = document.createElement('div');
+      celebrationDiv.className = 'celebration-message';
+      celebrationDiv.innerHTML = `
+        <h2>💞 YES! 💞</h2>
+        <p style="font-size:1.9rem; margin:10px 0;">✨ She said YES! ✨</p>
+        <p>You just made me the happiest person ever! 🥰❤️<br>I love you so much! 🌹</p>
+        <div style="font-size: 3rem; margin-top: 10px;">💖💗💘💝</div>
+      `;
+
+      arenaContainer.style.display = 'none';
+      proposalCard.appendChild(celebrationDiv);
+
+      // Send email (if configured) – this runs after celebration, won't block
+      sendYesEmail();
+
+      // Extra confetti waves
+      for (let i = 0; i < 40; i++) {
+        setTimeout(() => {
+          canvasConfetti({ particleCount: 20, spread: 50, origin: { y: 0.9, x: Math.random() }, colors: ['#ff3366', '#ff88aa'] });
+        }, i * 60);
+      }
+
+      console.log("🎉 Celebration triggered! 🎉");
+    }
+
+    function onNoClick(e) {
+      e.stopPropagation();
+      if (isAnswered) return;
+      alert("💕 Nice try, but you can't escape! 😜 The 'NO' button is shy... just click YES! 💕");
+      if (!isAnswered && fleeEnabled) fleeFromCursor();
+    }
+
+    function onYesClick(e) {
+      e.stopPropagation();
+      if (isAnswered) return;
+      celebrateYes();
+    }
+
+    // Event binding & initial setup
+    window.addEventListener('resize', () => { if (!isAnswered) handleResize(); });
+    window.addEventListener('load', () => {
+      initButtonPositions();
+      setTimeout(() => { if (!isAnswered) { repositionYesOnResize(); clampNoOnResize(); } }, 50);
+    });
+    const resizeObserver = new ResizeObserver(() => { if (!isAnswered) handleResize(); });
+    if (arena) resizeObserver.observe(arena);
+    window.addEventListener('mousemove', onGlobalMouseMove);
+    window.addEventListener('touchmove', onGlobalTouchMove, { passive: false });
+    yesBtn.addEventListener('click', onYesClick);
+    noBtn.addEventListener('click', onNoClick);
+
+    // Floating hearts background
+    function createFloatingHearts() {
+      const heartsContainer = document.getElementById('heart-bg');
+      if (!heartsContainer) return;
+      const heartSymbols = ['❤️', '💖', '💗', '💓', '💘', '💝', '🌸', '🌹'];
+      for (let i = 0; i < 45; i++) {
+        const heart = document.createElement('i');
+        heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.fontSize = (Math.random() * 28 + 18) + 'px';
+        heart.style.animationDuration = Math.random() * 8 + 5 + 's';
+        heart.style.animationDelay = Math.random() * 15 + 's';
+        heart.style.opacity = Math.random() * 0.5 + 0.2;
+        heartsContainer.appendChild(heart);
+      }
+    }
+    createFloatingHearts();
+
+    // Periodic constraint check
+    setInterval(() => {
+      if (!isAnswered && fleeEnabled) {
+        const pos = getNoBtnPosition();
+        setNoPosition(pos.left, pos.top);
+      }
+    }, 800);
+  })();
+</script>
+</body>
+</html>
